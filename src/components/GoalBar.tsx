@@ -5,10 +5,10 @@ import { useSwarm } from "@/lib/store";
 import { useRunSwarm } from "@/lib/useRunSwarm";
 
 const EXAMPLES = [
-  "Create a go-to-market strategy for an AI code-review startup",
-  "Design a scalable architecture for a real-time multiplayer game",
-  "Write an investor-ready brief on the agentic AI market in 2026",
-  "Plan and spec a personal finance app with AI insights",
+  { icon: "🚀", text: "Create a go-to-market strategy for an AI code-review startup" },
+  { icon: "🎮", text: "Design a scalable architecture for a real-time multiplayer game" },
+  { icon: "📈", text: "Write an investor-ready brief on the agentic AI market in 2026" },
+  { icon: "💰", text: "Plan and spec a personal finance app with AI insights" },
 ];
 
 export function GoalBar() {
@@ -33,7 +33,9 @@ export function GoalBar() {
         }}
         className="murmur-goalform"
       >
+        <span className="murmur-spark" aria-hidden="true">✦</span>
         <input
+          aria-label="Goal for the swarm"
           value={goal}
           onChange={(e) => setGoal(e.target.value)}
           placeholder="Give the swarm a complex goal…"
@@ -41,13 +43,14 @@ export function GoalBar() {
           disabled={busy}
         />
         <button type="submit" className="murmur-run" disabled={busy || goal.trim().length < 4}>
-          {busy ? "Swarming…" : "Deploy swarm"}
+          {busy && <span className="murmur-spinner" aria-hidden="true" />}
+          {busy ? "Swarming…" : "Deploy swarm →"}
         </button>
       </form>
       <div className="murmur-examples">
         {EXAMPLES.map((ex) => (
-          <button key={ex} className="murmur-chip" onClick={() => submit(ex)} disabled={busy}>
-            {ex}
+          <button key={ex.text} className="murmur-chip" onClick={() => submit(ex.text)} disabled={busy}>
+            <span aria-hidden="true">{ex.icon}</span> {ex.text}
           </button>
         ))}
       </div>

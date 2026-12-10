@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ReactFlow, {
   Background,
   BackgroundVariant,
@@ -8,6 +8,7 @@ import ReactFlow, {
   MarkerType,
   type Edge,
   type Node,
+  type ReactFlowInstance,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { useSwarm, type AgentNode } from "@/lib/store";
@@ -15,8 +16,8 @@ import { AgentFlowNode, type FlowNodeData } from "./AgentFlowNode";
 
 const nodeTypes = { agent: AgentFlowNode };
 
-const COL = 300;
-const ROW = 150;
+const COL = 270;
+const ROW = 145;
 
 /** Longest-path layering so dependencies always flow downward. */
 function layout(agents: Record<string, AgentNode>): Record<string, { x: number; y: number }> {
@@ -59,8 +60,9 @@ function layout(agents: Record<string, AgentNode>): Record<string, { x: number; 
       pos[id] = { x: Number(d) * COL, y: (i - (ids.length - 1) / 2) * ROW };
     });
   });
-  // Validator parked to the right, mid-graph.
-  pos["validator"] = { x: (maxDepth + 1) * COL, y: -ROW };
+  // Validator sits above the middle of the graph, which keeps it narrow enough to read.
+  const top = Math.min(0, ...Object.values(pos).map((p) => p.y));
+  pos["validator"] = { x: (maxDepth / 2) * COL, y: top - ROW * 1.25 };
   return pos;
 }
 
@@ -80,6 +82,16 @@ export function SwarmGraph() {
   const select = useSwarm((s) => s.select);
 
   const pos = useMemo(() => layout(agents), [agents]);
+
+  // Glide the camera to keep every agent in view as new ones appear.
+  const goal = useSwarm((s) => s.goal);
+  const nodeCount = Object.keys(agents).length;
+  const [flow, setFlow] = useState<ReactFlowInstance | null>(null);
+  useEffect(() => {
+    if (!flow || !nodeCount) return;
+    const id = window.setTimeout(() => flow.fitView({ padding: 0.13, duration: 700 }), 90);
+    return () => window.clearTimeout(id);
+  }, [flow, nodeCount, goal]);
 
   const rfNodes: Node<FlowNodeData>[] = useMemo(
     () =>
@@ -118,7 +130,12 @@ export function SwarmGraph() {
             target: e.target,
             label: e.label,
             animated: liveTarget,
-            style: { stroke: color, strokeWidth: liveTarget ? 2 : 1.2, opacity: 0.8 },
+            style: {
+              stroke: color,
+              strokeWidth: liveTarget ? 2.4 : 1.4,
+              opacity: liveTarget ? 1 : 0.7,
+              filter: liveTarget ? `drop-shadow(0 0 5px ${color})` : undefined,
+            },
             labelStyle: { fill: "#94a3b8", fontSize: 10 },
             labelBgStyle: { fill: "#0b0b14", fillOpacity: 0.7 },
             markerEnd: { type: MarkerType.ArrowClosed, color },
@@ -132,15 +149,16 @@ export function SwarmGraph() {
       nodes={rfNodes}
       edges={rfEdges}
       nodeTypes={nodeTypes}
+      onInit={setFlow}
       onNodeClick={(_, n) => select(n.id)}
       onPaneClick={() => select(null)}
       fitView
-      fitViewOptions={{ padding: 0.25 }}
+      fitViewOptions={{ padding: 0.08 }}
       minZoom={0.2}
       maxZoom={1.5}
       proOptions={{ hideAttribution: true }}
     >
-      <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#1e293b" />
+      <Background variant={BackgroundVariant.Dots} gap={22} size={1} color="#2b2b52" />
       <Controls showInteractive={false} />
     </ReactFlow>
   );

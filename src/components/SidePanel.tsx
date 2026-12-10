@@ -1,8 +1,25 @@
 "use client";
 
+import { useState } from "react";
 import { useSwarm } from "@/lib/store";
 import { AGENT_META } from "@/lib/swarm/types";
 import { Markdown } from "./Markdown";
+
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button
+      className="murmur-copy"
+      onClick={async () => {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1600);
+      }}
+    >
+      {copied ? "✓ Copied" : "Copy"}
+    </button>
+  );
+}
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
@@ -45,6 +62,7 @@ export function SidePanel() {
             <span className="murmur-kicker">
               {runStatus === "running" ? "Swarm is working…" : runStatus === "done" ? "Final deliverable" : "Plan"}
             </span>
+            {final && <CopyButton text={final} />}
             {planSummary && <h3>{planSummary}</h3>}
           </div>
 
@@ -61,7 +79,17 @@ export function SidePanel() {
               <Markdown>{final}</Markdown>
             ) : runStatus === "running" ? (
               <div className="murmur-thinking">
-                <p className="murmur-muted">Planner is decomposing the goal…</p>
+                <p className="murmur-muted">
+                  {planSummary
+                    ? "Agents are on it. Click any card to watch it write."
+                    : "Planner is breaking down your goal…"}
+                </p>
+                <div className="murmur-skeleton" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
                 {planThinking && <p className="murmur-plan-think">{planThinking}</p>}
               </div>
             ) : (

@@ -16,15 +16,22 @@ function ago(ts: number): string {
 }
 
 export function RecentRuns() {
-  const [runs, setRuns] = useState<SavedRun[]>(() => {
-    seedOnce(SAMPLE_RUN);
-    return listRuns();
-  });
+  const [runs, setRuns] = useState<SavedRun[]>([]);
   const loadRun = useSwarm((s) => s.loadRun);
   const runStatus = useSwarm((s) => s.runStatus);
   const goal = useSwarm((s) => s.goal);
 
   const refresh = useCallback(() => setRuns(listRuns()), []);
+
+  // Saved runs live in localStorage, which the server doesn't have, so load them
+  // after the first render to keep server and browser markup identical.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      seedOnce(SAMPLE_RUN);
+      refresh();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [refresh]);
 
   // Refresh the list whenever a run finishes (it just got persisted).
   useEffect(() => {

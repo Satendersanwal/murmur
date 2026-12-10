@@ -40,17 +40,10 @@ export function AgentFlowNode({ data }: NodeProps<FlowNodeData>) {
   const live = active(data.status);
   return (
     <div
-      className="murmur-node"
-      style={{
-        borderColor: data.selected ? meta.color : "rgba(255,255,255,0.08)",
-        boxShadow: live
-          ? `0 0 0 1px ${meta.color}55, 0 0 24px ${meta.color}33`
-          : data.selected
-            ? `0 0 0 1px ${meta.color}aa`
-            : "0 1px 2px rgba(0,0,0,0.4)",
-      }}
+      className={`murmur-node is-${data.status}${live ? " is-live" : ""}${data.selected ? " is-selected" : ""}`}
+      style={{ "--agent": meta.color } as React.CSSProperties}
     >
-      <Handle type="target" position={Position.Top} className="murmur-handle" />
+      <Handle type="target" position={Position.Left} className="murmur-handle" />
       <div className="murmur-node-head">
         <span className="murmur-emoji" style={{ background: `${meta.color}22` }}>
           {meta.emoji}
@@ -62,7 +55,7 @@ export function AgentFlowNode({ data }: NodeProps<FlowNodeData>) {
           <span className="murmur-node-title">{data.title}</span>
         </div>
         {data.score != null && (
-          <span className="murmur-score" title="Validator score">
+          <span className={`murmur-score${data.score < 7 ? " is-low" : ""}`} title="Validator score">
             {data.score}/10
           </span>
         )}
@@ -80,7 +73,7 @@ export function AgentFlowNode({ data }: NodeProps<FlowNodeData>) {
       </div>
 
       {data.preview && <div className="murmur-preview">{data.preview}</div>}
-      <Handle type="source" position={Position.Bottom} className="murmur-handle" />
+      <Handle type="source" position={Position.Right} className="murmur-handle" />
     </div>
   );
 }
