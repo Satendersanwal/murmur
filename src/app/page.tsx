@@ -23,9 +23,6 @@ export default function Home() {
           <a className="murmur-gh" href="https://github.com/Satendersanwal/murmur" target="_blank" rel="noreferrer">
             Fork maintained by Satender Sanwal
           </a>
-          <a className="murmur-gh" href="https://github.com/mightbeanshuu/murmur" target="_blank" rel="noreferrer">
-            Original by Anshu Aman
-          </a>
         </div>
       </header>
 
