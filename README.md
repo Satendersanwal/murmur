@@ -2,10 +2,8 @@
 
 **🚀 Live demo: [murmur-self.vercel.app](https://murmur-self.vercel.app)**
 
-> **Credit:** Murmur was created by [Anshu Aman](https://github.com/mightbeanshuu/murmur)
-> and is used here under the [MIT License](LICENSE). This copy is based on an earlier
-> version of that project. This fork is maintained by [Satender Sanwal](https://github.com/Satendersanwal).
->
+> **Maintained fork:** This repository is a maintained version of Murmur with the project-specific changes listed below. It is distributed under the [MIT License](LICENSE); see that file for the required copyright and permission notice.
+> **Maintainer:** [Satender Sanwal](https://github.com/Satendersanwal).
 > **My changes:**
 > - Made Kafka optional, so the app can be deployed with Redis only. Where the text below
 >   says Kafka is required, it now applies only when `KAFKA_BROKERS` is set
