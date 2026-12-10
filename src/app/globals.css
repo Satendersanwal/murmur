@@ -314,7 +314,7 @@ body {
 }
 .murmur-graph {
   position: relative;
-  background: #07071099;
+  background: #05050bcc;
 }
 .murmur-runs,
 .murmur-side {
@@ -725,48 +725,12 @@ body {
 
 /* ---------- Graph nodes ---------- */
 .murmur-node {
-  position: relative;
-  width: 220px;
-  background: linear-gradient(165deg, color-mix(in srgb, var(--agent) 16%, #10101e), #0c0c17 65%);
-  border: 1px solid color-mix(in srgb, var(--agent) 30%, transparent);
-  border-radius: 15px;
-  padding: 12px 13px;
-  box-shadow: 0 10px 28px #00000066;
-  cursor: pointer;
-  transition: box-shadow 0.25s, border-color 0.25s, translate 0.25s;
-  animation: murmur-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-.murmur-node:hover {
-  translate: 0 -3px;
-  border-color: var(--agent);
-}
-.murmur-node.is-selected {
-  border-color: var(--agent);
-  box-shadow: 0 0 0 2px var(--agent), 0 0 30px color-mix(in srgb, var(--agent) 45%, transparent);
-}
-.murmur-node.is-live {
-  border-color: transparent;
-  animation:
-    murmur-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both,
-    murmur-glow 1.8s ease-in-out infinite;
-}
-/* A light travelling around the border of whichever agent is working. */
-.murmur-node.is-live::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  padding: 2px;
-  border-radius: 17px;
-  background: conic-gradient(from var(--spin), transparent 0 55%, var(--agent), #fff, transparent 85%);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: murmur-border 1.6s linear infinite;
-  pointer-events: none;
-}
-.murmur-node.is-failed {
-  border-color: #ef4444aa;
+  width: 210px;
+  background: #0e0e1aef;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 11px 12px;
+  transition: box-shadow 0.2s, border-color 0.2s;
 }
 .murmur-node-head {
   display: flex;
@@ -774,12 +738,12 @@ body {
   gap: 9px;
 }
 .murmur-emoji {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 15px;
   flex-shrink: 0;
 }
 .murmur-node-titles {
@@ -789,40 +753,33 @@ body {
 }
 .murmur-node-type {
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.03em;
 }
 .murmur-node-title {
   font-size: 12.5px;
-  font-weight: 600;
+  font-weight: 550;
   color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 128px;
+  max-width: 130px;
 }
 .murmur-score {
   margin-left: auto;
-  font-size: 10.5px;
-  font-weight: 800;
+  font-size: 10px;
+  font-weight: 700;
   color: #6ee7b7;
-  background: #34d39922;
-  border: 1px solid #34d39955;
-  border-radius: 7px;
-  padding: 2px 6px;
-  animation: murmur-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both;
-}
-.murmur-score.is-low {
-  color: #fcd34d;
-  background: #f59e0b22;
-  border-color: #f59e0b55;
+  background: #34d39918;
+  border-radius: 6px;
+  padding: 2px 5px;
 }
 .murmur-status {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 9px;
+  margin-top: 8px;
   font-size: 11px;
   color: var(--muted);
   text-transform: capitalize;
@@ -836,17 +793,18 @@ body {
   margin-top: 8px;
   font-size: 10.5px;
   line-height: 1.5;
-  color: #a9b0d4;
+  color: #9ca3c4;
   font-family: var(--font-geist-mono), monospace;
   max-height: 46px;
   overflow: hidden;
   border-top: 1px solid var(--border);
   padding-top: 7px;
+  opacity: 0.85;
 }
 .murmur-handle {
-  width: 7px !important;
-  height: 7px !important;
-  background: var(--agent) !important;
+  width: 6px !important;
+  height: 6px !important;
+  background: #64748b !important;
   border: none !important;
 }
 
@@ -943,7 +901,7 @@ body {
 .react-flow__controls {
   background: #0e0e1a;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 8px;
   overflow: hidden;
 }
 .react-flow__controls-button {
@@ -952,7 +910,7 @@ body {
   fill: var(--muted);
 }
 .react-flow__controls-button:hover {
-  background: #1f1f38;
+  background: #1a1a2a;
 }
 
 /* ---------- Animations ---------- */
