@@ -47,6 +47,7 @@ export type SwarmEvent =
   | { kind: "agent.spawn"; id: string; agentType: AgentType; taskId: string; title: string; dependsOn: string[] }
   | { kind: "agent.status"; id: string; status: AgentStatus }
   | { kind: "agent.token"; id: string; delta: string }
+  | { kind: "agent.reset"; id: string }
   | { kind: "message"; from: string; to: string; label: string }
   | { kind: "validate.result"; id: string; taskId: string; reviewed: boolean; approved: boolean; score: number | null; feedback: string }
   | { kind: "task.done"; taskId: string; agentId: string; output: string }

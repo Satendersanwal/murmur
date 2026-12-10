@@ -164,6 +164,11 @@ export const useSwarm = create<State>((set) => ({
           if (!a) return {};
           return { agents: { ...s.agents, [e.id]: { ...a, output: a.output + e.delta } } };
         }
+        case "agent.reset": {
+          const a = s.agents[e.id];
+          if (!a) return {};
+          return { agents: { ...s.agents, [e.id]: { ...a, output: "" } } };
+        }
         case "message": {
           if (e.to === VALIDATOR_ID || e.from === VALIDATOR_ID) {
             const [src, tgt] = e.from === VALIDATOR_ID ? [VALIDATOR_ID, e.to] : [e.from, VALIDATOR_ID];

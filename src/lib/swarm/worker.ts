@@ -2,7 +2,7 @@ import { runText } from "./run";
 import type { EventBus } from "./bus";
 import type { SwarmTask } from "./types";
 
-const BREVITY = " Be concise and high-signal: ~250-350 words. No preamble or filler.";
+const BREVITY = " Be concise and high-signal: at most 200 words. No preamble or filler.";
 
 // Record<SwarmTask["type"], string> forces every worker type to have a prompt.
 // If a new worker type is added later, TypeScript will catch a missing prompt.
@@ -50,6 +50,7 @@ export async function runWorker(
   const { text } = await runText("worker", {
     system: SYSTEM[task.type],
     prompt: `Task: ${task.title}\n\n${task.brief}${blackboard}${revision}`,
+    onRestart: () => bus.emit({ kind: "agent.reset", id: agentId }),
     onDelta: (delta) => {
       if (!started) {
         started = true;

@@ -180,8 +180,13 @@ export async function runSwarm(goal: string, bus: EventBus) {
       system:
         "You are the Synthesizer agent. Fuse the swarm's worker outputs into one cohesive, " +
         "polished final deliverable that fully answers the original goal. Resolve overlaps, " +
-        "keep the best detail, and structure it cleanly in markdown. Do not mention the agents.",
+        "keep the best detail, and structure it cleanly in markdown. Do not mention the agents. " +
+        "Keep it under 400 words and finish every section you start.",
       prompt: `Original goal:\n${goal}\n\nHow to fuse:\n${plannedPlan.synthesisBrief}\n\nWorker outputs:\n${corpus}${missing}`,
+      onRestart: () => {
+        final = "";
+        bus.emit({ kind: "agent.reset", id: synthId });
+      },
       onDelta: (delta) => {
         final += delta;
         bus.emit({ kind: "agent.token", id: synthId, delta });

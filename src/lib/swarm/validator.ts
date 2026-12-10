@@ -15,7 +15,8 @@ const schema = z.object({
 const SYSTEM = `You are the Validator agent — the swarm's quality gate. Judge whether a
 worker's output actually fulfills its brief: correctness, completeness, specificity,
 and usefulness. Be strict but fair. Approve only genuinely solid work (score >= 7).
-If rejecting, give concrete, actionable feedback the worker can apply in one revision.`;
+If rejecting, give concrete, actionable feedback the worker can apply in one revision.
+Workers are limited to about 200 words, so do not reject work merely for being brief.`;
 
 export interface Verdict {
   /** False when no validator model could be reached, so nothing was judged. */

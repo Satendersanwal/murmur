@@ -20,7 +20,7 @@ const planSchema = z.object({
       }),
     )
     .min(2)
-    .max(4),
+    .max(3),
   synthesisBrief: z
     .string()
     .describe("How to fuse all worker outputs into one polished final deliverable."),
@@ -30,13 +30,14 @@ const planSchema = z.object({
 // model for a small DAG, pushes it toward parallel execution, and limits agent
 // types so the orchestrator receives a compact, machine-runnable plan.
 const SYSTEM = `You are the Planner of an autonomous agent swarm.
-Decompose the user's goal into a small DAG (2-4 tasks) of specialist subtasks that
+Decompose the user's goal into a small DAG (2-3 tasks) of specialist subtasks that
 together fully solve it. STRONGLY maximize PARALLELISM: prefer independent tasks with
 NO dependencies so they all run at once. Only add a dependency when a task genuinely
 needs another's output; avoid long dependency chains. Each task must be self-contained and assigned to
 the best-fit specialist: researcher (gather/structure knowledge), analyst (reason,
 compare, evaluate trade-offs), writer (produce prose/sections), coder (produce code
-or technical specs). Keep the graph tight — no redundant tasks.`;
+or technical specs). Keep the graph tight — no redundant tasks. Each worker can write at most 200 words,
+so keep every brief narrow enough to answer fully in that space.`;
 
 /** Generic degrade-gracefully plan used if every planner model is rate-limited/unavailable. */
 function fallbackPlan(goal: string): SwarmPlan {
