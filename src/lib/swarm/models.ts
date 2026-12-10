@@ -8,19 +8,20 @@ export const model = (id: string) => openrouter(id);
 // Preferred paid model — auto-used the moment the OpenRouter key has credit.
 const CLAUDE = process.env.MURMUR_CLAUDE_MODEL ?? "anthropic/claude-sonnet-4.5";
 
-// Free fallback pools (verified live on OpenRouter). Order = preference; the executor
-// walks the list on rate-limit / unavailability so a single 429 never kills a run.
+// Free fallback pools, checked against OpenRouter's model list on 2026-12-10.
+// Order = preference; the executor walks the list when a model fails. Free models
+// get retired often, so use the MURMUR_*_MODEL variables if these go stale.
 const FREE_STRUCTURED = [
-  "nvidia/nemotron-nano-9b-v2:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
+  "meta/muse-ember-1.1:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
   "google/gemma-4-31b-it:free",
-  "qwen/qwen3-next-80b-a3b-instruct:free",
+  "google/gemma-4-26b-a4b-it:free",
 ];
 const FREE_CHAT = [
-  "openai/gpt-oss-120b:free",
-  "nvidia/nemotron-3-super-120b-a12b:free",
+  "nvidia/nemotron-3-ultra-550b-a55b:free",
   "google/gemma-4-31b-it:free",
-  "meta-llama/llama-3.3-70b-instruct:free",
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-26b-a4b-it:free",
 ];
 
 const ENV_OVERRIDE: Record<Role, string | undefined> = {

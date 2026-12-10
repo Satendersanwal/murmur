@@ -1,5 +1,18 @@
 # ✺ Murmur — Agent Swarm Orchestrator
 
+> **Credit:** Murmur was created by [Anshu Aman](https://github.com/mightbeanshuu/murmur)
+> and is used here under the [MIT License](LICENSE). This copy is based on an earlier
+> version of that project. This fork is maintained by [Satender Sanwal](https://github.com/Satendersanwal).
+>
+> **My changes:**
+> - Made Kafka optional, so the app can be deployed with Redis only. Where the text below
+>   says Kafka is required, it now applies only when `KAFKA_BROKERS` is set
+> - Replaced retired free models in the fallback lists
+> - Work the validator could not review is now marked "not reviewed" instead of auto-approved
+> - Failed tasks no longer feed placeholder text to later agents; dependent tasks are skipped
+>   and the final answer states what is missing
+> - Added tests for the scheduler and validator (`pnpm test`)
+
 
 > Watch a swarm of AI agents **self-organize** to solve what a single agent can't —
 > plan, delegate, validate, and synthesize, all live on one screen.

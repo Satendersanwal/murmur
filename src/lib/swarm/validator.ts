@@ -18,8 +18,10 @@ and usefulness. Be strict but fair. Approve only genuinely solid work (score >= 
 If rejecting, give concrete, actionable feedback the worker can apply in one revision.`;
 
 export interface Verdict {
+  /** False when no validator model could be reached, so nothing was judged. */
+  reviewed: boolean;
   approved: boolean;
-  score: number;
+  score: number | null;
   feedback: string;
 }
 
@@ -33,6 +35,7 @@ export async function validate(task: SwarmTask, output: string): Promise<Verdict
       prompt: `Brief:\nTask "${task.title}": ${task.brief}\n\nWorker output:\n${output}`,
     });
     return {
+      reviewed: true,
       // Code-level guardrail: approval requires both the model's boolean and
       // a minimum score. This prevents "approved: true, score: 4" from passing.
       approved: object.approved && object.score >= 7,
@@ -40,9 +43,13 @@ export async function validate(task: SwarmTask, output: string): Promise<Verdict
       feedback: object.feedback,
     };
   } catch {
-    // If every validator model is rate-limited, don't block the run — pass the work through.
-    // Production improvement: mark this as "unvalidated" instead of silently
-    // treating it as a normal approved result.
-    return { approved: true, score: 7, feedback: "Validator unavailable; auto-approved." };
+    // If every validator model is unavailable, don't block the run, but never
+    // report the work as approved: it is passed through marked as unreviewed.
+    return {
+      reviewed: false,
+      approved: false,
+      score: null,
+      feedback: "Not reviewed: no validator model was available.",
+    };
   }
 }

@@ -175,7 +175,7 @@ export const useSwarm = create<State>((set) => ({
           const a = s.agents[e.id];
           if (!a) return {};
           return {
-            agents: { ...s.agents, [e.id]: { ...a, score: e.score, feedback: e.feedback } },
+            agents: { ...s.agents, [e.id]: { ...a, score: e.score ?? undefined, feedback: e.feedback } },
           };
         }
         case "run.done": {
@@ -194,7 +194,8 @@ export const useSwarm = create<State>((set) => ({
           return { runStatus: "done", final: e.final, stats };
         }
         case "error":
-          return { runStatus: "error", error: e.message };
+          // One agent failing doesn't end the run; only run-level errors do.
+          return e.agentId ? { error: e.message } : { runStatus: "error", error: e.message };
         default:
           return {};
       }

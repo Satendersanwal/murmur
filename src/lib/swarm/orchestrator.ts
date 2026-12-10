@@ -41,6 +41,8 @@ export async function runSwarm(goal: string, bus: EventBus) {
   // completed is the shared blackboard: once a task finishes, its output is
   // stored here so downstream tasks can consume it as context.
   const completed = new Map<string, Done>();
+  // Tasks that errored or were skipped. Their output never reaches another agent.
+  const failed = new Map<string, SwarmTask>();
 
   // remaining is the scheduler's worklist: tasks are removed from this map once
   // they are selected for an execution wave.
@@ -49,7 +51,9 @@ export async function runSwarm(goal: string, bus: EventBus) {
   // A task is ready only when every dependency ID exists in completed.
   // This is the core topological scheduling rule for the DAG.
   const ready = () =>
-    [...remaining.values()].filter((t) => t.dependsOn.every((d) => completed.has(d)));
+    [...remaining.values()].filter((t) =>
+      t.dependsOn.every((d) => completed.has(d) || failed.has(d)),
+    );
 
   // Execute the DAG in waves of independent tasks.
   while (remaining.size > 0) {
@@ -75,6 +79,14 @@ export async function runSwarm(goal: string, bus: EventBus) {
           title: task.title,
           dependsOn: task.dependsOn,
         });
+
+        // Don't spend model calls on a task whose input is missing.
+        if (task.dependsOn.some((d) => failed.has(d))) {
+          failed.set(task.id, task);
+          bus.emit({ kind: "agent.status", id: agentId, status: "failed" });
+          bus.emit({ kind: "error", agentId, message: `Skipped "${task.title}": a task it depends on failed.` });
+          return;
+        }
 
         // Pull upstream outputs off the shared blackboard, and draw the edges.
         const deps = task.dependsOn
@@ -102,11 +114,13 @@ export async function runSwarm(goal: string, bus: EventBus) {
               kind: "validate.result",
               id: agentId,
               taskId: task.id,
+              reviewed: verdict.reviewed,
               approved: verdict.approved,
               score: verdict.score,
               feedback: verdict.feedback,
             });
-            if (verdict.approved || attempt === MAX_RETRIES) break;
+            // With no review there is no feedback to revise against.
+            if (!verdict.reviewed || verdict.approved || attempt === MAX_RETRIES) break;
 
             // Feedback-based self-correction: the same worker reruns with the
             // validator's concrete feedback appended to its prompt.
@@ -121,13 +135,16 @@ export async function runSwarm(goal: string, bus: EventBus) {
         } catch (e) {
           bus.emit({ kind: "agent.status", id: agentId, status: "failed" });
           bus.emit({ kind: "error", agentId, message: (e as Error).message });
-          // Record an empty result so dependents can still proceed.
-          // Product tradeoff: this favors completing the run over strict quality.
-          // A production system should mark this as degraded/untrusted.
-          completed.set(task.id, { task, agentId, output: "(this subtask failed)" });
+          failed.set(task.id, task);
         }
       }),
     );
+  }
+
+  if (completed.size === 0) {
+    bus.emit({ kind: "error", message: "Every task failed, so there is nothing to synthesize." });
+    await bus.close("failed");
+    return;
   }
 
   // Synthesis pass.
@@ -149,6 +166,12 @@ export async function runSwarm(goal: string, bus: EventBus) {
     .map((d) => `## ${d.task.title}\n${d.output}`)
     .join("\n\n");
 
+  const missing = failed.size
+    ? `\n\nThese parts could not be produced. Say so plainly and do not invent them:\n${[...failed.values()]
+        .map((t) => `- ${t.title}`)
+        .join("\n")}`
+    : "";
+
   let final = "";
   try {
     // The synthesizer receives the full worker corpus. This is simple and high
@@ -158,7 +181,7 @@ export async function runSwarm(goal: string, bus: EventBus) {
         "You are the Synthesizer agent. Fuse the swarm's worker outputs into one cohesive, " +
         "polished final deliverable that fully answers the original goal. Resolve overlaps, " +
         "keep the best detail, and structure it cleanly in markdown. Do not mention the agents.",
-      prompt: `Original goal:\n${goal}\n\nHow to fuse:\n${plannedPlan.synthesisBrief}\n\nWorker outputs:\n${corpus}`,
+      prompt: `Original goal:\n${goal}\n\nHow to fuse:\n${plannedPlan.synthesisBrief}\n\nWorker outputs:\n${corpus}${missing}`,
       onDelta: (delta) => {
         final += delta;
         bus.emit({ kind: "agent.token", id: synthId, delta });

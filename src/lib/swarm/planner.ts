@@ -26,7 +26,7 @@ const planSchema = z.object({
     .describe("How to fuse all worker outputs into one polished final deliverable."),
 });
 
-// Interview note: this system prompt is the planner's control policy. It asks the
+// This system prompt is the planner's control policy. It asks the
 // model for a small DAG, pushes it toward parallel execution, and limits agent
 // types so the orchestrator receives a compact, machine-runnable plan.
 const SYSTEM = `You are the Planner of an autonomous agent swarm.

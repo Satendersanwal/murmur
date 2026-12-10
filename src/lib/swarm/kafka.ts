@@ -1,5 +1,5 @@
 import { Kafka, logLevel, type Producer } from "kafkajs";
-import { getKafkaConfig } from "./config";
+import { getKafkaConfig, isKafkaEnabled } from "./config";
 import type { SwarmEventEnvelope } from "./session";
 
 let kafkaClient: Kafka | null = null;
@@ -49,6 +49,7 @@ function getProducer() {
 }
 
 export async function publishSwarmEvent(envelope: SwarmEventEnvelope) {
+  if (!isKafkaEnabled()) return;
   const producer = await getProducer();
   const { topic, requestTimeoutMs } = getKafkaConfig();
 
@@ -73,6 +74,7 @@ export async function publishSwarmEvent(envelope: SwarmEventEnvelope) {
 
 /** Checks broker connectivity and verifies that the required topic exists. */
 export async function pingKafka() {
+  if (!isKafkaEnabled()) return;
   const kafka = getKafka();
   const { topic } = getKafkaConfig();
   const admin = kafka.admin();

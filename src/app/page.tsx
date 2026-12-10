@@ -14,8 +14,11 @@ export default function Home() {
             <p>An agent swarm that plans, delegates, validates, and synthesizes — live.</p>
           </div>
         </div>
+        <a className="murmur-gh" href="https://github.com/Satendersanwal/murmur" target="_blank" rel="noreferrer">
+          Fork maintained by Satender Sanwal
+        </a>
         <a className="murmur-gh" href="https://github.com/mightbeanshuu/murmur" target="_blank" rel="noreferrer">
-          Agent Swarms · Microsoft Build AI 2026
+          Original by Anshu Aman
         </a>
       </header>
 

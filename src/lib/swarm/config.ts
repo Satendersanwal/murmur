@@ -67,6 +67,11 @@ function kafkaSasl(): SASLOptions | undefined {
   );
 }
 
+/** Kafka is an optional event mirror: it is used only when brokers are configured. */
+export function isKafkaEnabled() {
+  return Boolean(process.env.KAFKA_BROKERS?.trim());
+}
+
 export function getKafkaConfig(): KafkaInfrastructureConfig {
   const brokers = required("KAFKA_BROKERS")
     .split(",")

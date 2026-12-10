@@ -28,9 +28,9 @@ export function SidePanel() {
               {AGENT_META[agent.agentType].emoji} {AGENT_META[agent.agentType].label}
             </span>
             <h3>{agent.title}</h3>
-            {agent.score != null && (
+            {(agent.score != null || agent.feedback) && (
               <div className="murmur-verdict">
-                Validator: <strong>{agent.score}/10</strong>
+                Validator: <strong>{agent.score != null ? `${agent.score}/10` : "not reviewed"}</strong>
                 {agent.feedback && <p>{agent.feedback}</p>}
               </div>
             )}

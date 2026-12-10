@@ -1,3 +1,4 @@
+import { isKafkaEnabled } from "@/lib/swarm/config";
 import { getInfrastructureHealth } from "@/lib/swarm/infrastructure";
 
 export const runtime = "nodejs";
@@ -10,7 +11,7 @@ export async function GET() {
       status: health.ok ? "ready" : "not_ready",
       checkedAt: new Date(health.checkedAt).toISOString(),
       dependencies: {
-        kafka: { ok: health.kafka.ok, latencyMs: health.kafka.latencyMs },
+        kafka: { enabled: isKafkaEnabled(), ok: health.kafka.ok, latencyMs: health.kafka.latencyMs },
         redis: { ok: health.redis.ok, latencyMs: health.redis.latencyMs },
       },
     },
