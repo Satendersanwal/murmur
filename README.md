@@ -42,6 +42,20 @@ While the swarm works, Murmur streams the activity to a live **React Flow** grap
 
 **[Try the live demo →](https://murmur-self.vercel.app)**
 
+## Demo
+
+<p align="center">
+  <a href="docs/murmur-demo.mp4">
+    <img src="docs/murmur-demo.gif" alt="Murmur planning, running and validating an agent swarm" width="820" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="docs/murmur-demo.mp4"><strong>▶ Watch the full demo video (1:40)</strong></a>
+</p>
+
+The video shows one live run on the deployed app: a goal goes in, the planner builds the task graph, three specialist agents work in parallel, the validator reviews them and the synthesizer writes the final architecture. The swarm section is sped up 1.5x.
+
 ## What makes Murmur different
 
 | Challenge | How Murmur handles it |
